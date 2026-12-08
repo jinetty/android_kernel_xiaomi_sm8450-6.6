@@ -18,6 +18,10 @@
 // which flows in through ksu_config (boot-patch / boot-patch-v2) or the kernel
 // cmdline (built-in). Names use the kernel form (underscores, e.g.
 // `oplus_secure_guard`).
+//
+// Developer only: a blocked module fails to load with EPERM, which first stage
+// init treats as fatal for anything in modules.load / modules.load.recovery
+// that is not in modules.blocklist. Picking safe names is up to the user.
 
 static char block_modules[256];
 
@@ -41,6 +45,23 @@ static const struct kernel_param_ops block_modules_param_ops = {
     .set = block_modules_param_set,
 };
 module_param_cb(block_modules, &block_modules_param_ops, NULL, 0);
+
+void ksu_module_blacklist_add(const char *name)
+{
+    if (!name || !name[0])
+        return;
+
+    if (block_modules[0]) {
+        if (strstr(block_modules, name))
+            return;
+        size_t len = strlen(block_modules);
+        if (len + 1 + strlen(name) < sizeof(block_modules)) {
+            snprintf(block_modules + len, sizeof(block_modules) - len, ",%s", name);
+        }
+    } else {
+        strscpy(block_modules, name, sizeof(block_modules));
+    }
+}
 
 // Merge the configured names into the kernel's native module_blacklist.
 void __init ksu_module_blacklist_init(void)
