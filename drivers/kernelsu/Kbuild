@@ -21,9 +21,9 @@ endif
 # Core utilities ('selinux hide'/hooks)
 ifeq ($(strip $(CONFIG_KPROBES)),y)
 kernelsu-objs += hook/lsm_hook.o
+endif
 ifdef KSU_ARCH
 kernelsu-objs += hook/$(KSU_ARCH)/patch_memory.o
-endif
 endif
 
 # Hooks (excluded for SuSFS)
@@ -173,7 +173,7 @@ obj-$(CONFIG_KSU) += kernelsu.o
 LPATH := /usr/bin/env PATH="$$PATH":/usr/bin:/usr/local/bin
 MDIR := $(dir $(abspath $(lastword $(MAKEFILE_LIST))))
 
-KSU_VERSION := 33777
+KSU_VERSION := 33783
 $(info -- KernelSU-Next version: $(KSU_VERSION))
 ccflags-y += -DKSU_VERSION=$(KSU_VERSION)
 

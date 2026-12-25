@@ -118,6 +118,8 @@ void disable_seccomp(void)
     if (has_call_to_spin_lock) {
         fake->flags |= PF_EXITING;
     } else {
+        // Satisfy both PF_EXITING and sighand != NULL checks
+        fake->flags |= PF_EXITING;
         fake->sighand = NULL;
     }
 #elif LINUX_VERSION_CODE >= KERNEL_VERSION(5, 11, 0)

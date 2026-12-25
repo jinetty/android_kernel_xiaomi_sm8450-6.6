@@ -240,6 +240,7 @@ static void __init ksu_register_sys_enter(void)
 
 void __init ksu_syscall_hook_manager_init(void)
 {
+    int ret;
     pr_info("hook_manager: ksu_hook_manager_init called\n");
 
     if (ksu_dispatcher_nr < 0) {
@@ -263,7 +264,6 @@ void __init ksu_syscall_hook_manager_init(void)
     }
 
     syscall_hook_manager_initialized = true;
-
     // Register syscall hooks via dispatcher
     ksu_register_syscall_hook(__NR_setresuid, ksu_hook_setresuid);
     ksu_register_syscall_hook(__NR_execve, ksu_hook_execve);
